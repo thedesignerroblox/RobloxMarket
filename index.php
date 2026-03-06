@@ -145,5 +145,39 @@
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="main.js"></script>
+    
+    <!-- Product Detail Modal -->
+    <div class="form-modal" id="productDetailModal" onclick="closeProductDetail()">
+        <div class="form-modal-content" style="max-width: 700px;" onclick="event.stopPropagation()">
+            <div class="form-modal-header">
+                <h3><i class="fa-solid fa-cube" style="color: var(--primary);"></i> Product Details</h3>
+                <button onclick="closeProductDetail()" class="form-modal-close">&times;</button>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px;">
+                <div id="detailProductImage" style="background: linear-gradient(135deg, #16213e 0%, #0f3460 100%); border-radius: 15px; min-height: 250px; display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                    <i class="fa-solid fa-cube" style="font-size: 80px; color: rgba(255,255,255,0.3);"></i>
+                </div>
+                <div>
+                    <h2 id="detailProductName" style="color: #fff; margin-bottom: 15px; font-size: 24px;"></h2>
+                    <div style="margin-bottom: 10px;">
+                        <span id="detailProductGame" style="color: var(--primary); font-size: 14px;"></span>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <span id="detailProductRarity" class="product-badge"></span>
+                    </div>
+                    <p id="detailProductDescription" style="color: rgba(255,255,255,0.7); font-size: 14px; margin-bottom: 20px; line-height: 1.6;"></p>
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                        <div>
+                            <span id="detailProductPrice" style="font-size: 28px; font-weight: 800; color: var(--primary);"></span>
+                        </div>
+                        <div id="detailProductStock" style="color: rgba(255,255,255,0.5); font-size: 14px;"></div>
+                    </div>
+                    <button id="detailAddToCart" onclick="addToCart()" style="width: 100%; padding: 15px; background: var(--gradient); border: none; border-radius: 10px; color: #fff; font-weight: 700; font-size: 16px; cursor: pointer;">
+                        <i class="fa-solid fa-cart-plus"></i> Add to Cart
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 </html>

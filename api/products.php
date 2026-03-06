@@ -8,6 +8,25 @@ if(!isAdmin()) {
     exit;
 }
 
+function uploadImage($file) {
+    if($file['error'] === UPLOAD_ERR_OK) {
+        $tmpName = $file['tmp_name'];
+        $name = basename($file['name']);
+        $ext = strtolower(pathinfo($name, PATHINFO_EXTENSION));
+        $allowed = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+        
+        if(in_array($ext, $allowed)) {
+            $newName = 'product_' . time() . '_' . rand(1000, 9999) . '.' . $ext;
+            $uploadDir = '../uploads/';
+            
+            if(move_uploaded_file($tmpName, $uploadDir . $newName)) {
+                return 'uploads/' . $newName;
+            }
+        }
+    }
+    return null;
+}
+
 switch($action) {
     case 'save':
         $id = $_POST['id'] ?? '';
@@ -19,6 +38,15 @@ switch($action) {
         $rarity = $_POST['rarity'] ?? 'Common';
         $stock = $_POST['stock'] ?? 1;
         
+        $imageUrl = $_POST['image_url'] ?? '';
+        
+        if(isset($_FILES['image']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $uploadedImage = uploadImage($_FILES['image']);
+            if($uploadedImage) {
+                $imageUrl = $uploadedImage;
+            }
+        }
+        
         if($id) {
             $conn->query("UPDATE products SET 
                 name = '$name', 
@@ -27,12 +55,12 @@ switch($action) {
                 category = '$category',
                 game = '$game',
                 rarity = '$rarity',
-                stock = $stock
+                stock = $stock" . ($imageUrl ? ", image = '$imageUrl'" : "") . "
                 WHERE id = $id");
             echo json_encode(['success' => true, 'message' => 'Product updated successfully']);
         } else {
-            $conn->query("INSERT INTO products (name, description, price, category, game, rarity, stock) 
-                          VALUES ('$name', '$description', $price, '$category', '$game', '$rarity', $stock)");
+            $conn->query("INSERT INTO products (name, description, price, category, game, rarity, stock, image) 
+                          VALUES ('$name', '$description', $price, '$category', '$game', '$rarity', $stock, " . ($imageUrl ? "'$imageUrl'" : "NULL") . ")");
             echo json_encode(['success' => true, 'message' => 'Product added successfully']);
         }
         break;

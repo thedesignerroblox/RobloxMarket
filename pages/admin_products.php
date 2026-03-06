@@ -71,8 +71,13 @@ $products = $conn->query("SELECT * FROM products ORDER BY created_at DESC");
             <h3><i class="fa-solid fa-box" style="color: var(--primary);"></i> Product Details</h3>
             <button onclick="closeProductModal()" class="form-modal-close">&times;</button>
         </div>
-        <form id="productForm">
+        <form id="productForm" enctype="multipart/form-data">
             <input type="hidden" id="product_id" name="id">
+            <div class="form-group">
+                <label>Product Image</label>
+                <input type="file" id="product_image" name="image" accept="image/*" style="padding: 10px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; color: #fff;">
+                <input type="hidden" id="product_image_url" name="image_url">
+            </div>
             <div class="form-group">
                 <label>Product Name</label>
                 <input type="text" id="product_name" name="name" required>

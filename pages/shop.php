@@ -71,9 +71,13 @@ $games = $conn->query("SELECT DISTINCT game FROM products");
 <?php else: ?>
 <div class="products-grid">
     <?php while($product = $products->fetch_assoc()): ?>
-    <div class="product-card">
+    <div class="product-card" onclick="openProductDetail(<?php echo $product['id']; ?>)" style="cursor: pointer;">
         <div class="product-image">
+            <?php if($product['image']): ?>
+            <img src="<?php echo htmlspecialchars($product['image']); ?>" alt="<?php echo htmlspecialchars($product['name']); ?>" style="width: 100%; height: 100%; object-fit: cover;">
+            <?php else: ?>
             <i class="fa-solid fa-cube"></i>
+            <?php endif; ?>
             <?php 
             $badgeClass = 'badge-common';
             $rarity = strtolower($product['rarity']);
@@ -92,7 +96,7 @@ $games = $conn->query("SELECT DISTINCT game FROM products");
             <p class="product-description"><?php echo htmlspecialchars($product['description']); ?></p>
             <div class="product-footer">
                 <span class="product-price">$<?php echo number_format($product['price'], 2); ?></span>
-                <button class="btn-add-cart" onclick="addToCart(<?php echo $product['id']; ?>)">
+                <button class="btn-add-cart" onclick="event.stopPropagation(); addToCart(<?php echo $product['id']; ?>)">
                     <i class="fa-solid fa-cart-plus"></i> Add to Cart
                 </button>
             </div>

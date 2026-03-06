@@ -1,18 +1,58 @@
 // MarketBlox - Main JavaScript
 
-// Cart Functions
+// Cart Animation
 function addToCart(productId) {
+    const btn = event.target;
+    const originalContent = btn.innerHTML;
+    
+    // Create flying animation
+    const rect = btn.getBoundingClientRect();
+    const flyingIcon = document.createElement('div');
+    flyingIcon.innerHTML = '<i class="fa-solid fa-cube"></i>';
+    flyingIcon.style.cssText = `
+        position: fixed;
+        left: ${rect.left}px;
+        top: ${rect.top}px;
+        width: 30px;
+        height: 30px;
+        background: var(--primary);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        z-index: 9999;
+        pointer-events: none;
+        transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    `;
+    document.body.appendChild(flyingIcon);
+    
+    // Animate
+    setTimeout(() => {
+        flyingIcon.style.left = (window.innerWidth - 100) + 'px';
+        flyingIcon.style.top = '20px';
+        flyingIcon.style.transform = 'scale(0.5)';
+        flyingIcon.style.opacity = '0';
+    }, 10);
+    
+    // Remove and update
+    setTimeout(() => {
+        flyingIcon.remove();
+    }, 800);
+    
     fetch('api/cart.php?action=add&product_id=' + productId)
         .then(response => response.json())
         .then(data => {
             if (data.success) {
-                Swal.fire({
-                    icon: 'success',
-                    title: 'Added to Cart!',
-                    text: data.message,
-                    timer: 1500,
-                    showConfirmButton: false
-                });
+                // Button animation
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> Added!';
+                btn.style.background = 'var(--success)';
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.style.background = '';
+                }, 1500);
+                
                 updateCartCount();
             } else {
                 Swal.fire({
@@ -22,6 +62,46 @@ function addToCart(productId) {
                 });
             }
         });
+}
+
+// Product Detail Modal
+function openProductDetail(productId) {
+    fetch('api/products.php?action=get&id=' + productId)
+        .then(response => response.json())
+        .then(data => {
+            const modal = document.getElementById('productDetailModal');
+            const imgContainer = document.getElementById('detailProductImage');
+            const nameEl = document.getElementById('detailProductName');
+            const descEl = document.getElementById('detailProductDescription');
+            const gameEl = document.getElementById('detailProductGame');
+            const rarityEl = document.getElementById('detailProductRarity');
+            const priceEl = document.getElementById('detailProductPrice');
+            const stockEl = document.getElementById('detailProductStock');
+            const addBtn = document.getElementById('detailAddToCart');
+            
+            if(data.image) {
+                imgContainer.innerHTML = `<img src="${data.image}" alt="${data.name}" style="width: 100%; height: 100%; object-fit: cover;">`;
+            } else {
+                imgContainer.innerHTML = '<i class="fa-solid fa-cube" style="font-size: 80px; color: rgba(255,255,255,0.3);"></i>';
+            }
+            
+            nameEl.textContent = data.name;
+            descEl.textContent = data.description || 'No description available.';
+            gameEl.textContent = data.game;
+            rarityEl.textContent = data.rarity;
+            rarityEl.className = 'product-badge badge-' + data.rarity.toLowerCase();
+            priceEl.textContent = '$' + parseFloat(data.price).toFixed(2);
+            stockEl.textContent = data.stock > 0 ? data.stock + ' in stock' : 'Out of stock';
+            
+            addBtn.onclick = function() { addToCart(data.id); };
+            addBtn.style.display = data.stock > 0 ? 'inline-block' : 'none';
+            
+            modal.classList.add('active');
+        });
+}
+
+function closeProductDetail() {
+    document.getElementById('productDetailModal').classList.remove('active');
 }
 
 function removeFromCart(cartId) {
